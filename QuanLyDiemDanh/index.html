@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Quản lý Điểm danh Toàn diện - Devmaster</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --primary: #2c3e50; --secondary: #3498db; --success: #2ecc71; --warning: #f1c40f; --danger: #e74c3c; --bg: #f8f9fa; }
+        body { background-color: var(--bg); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { background-color: var(--primary); min-height: 100vh; color: white; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.7); border-radius: 8px; margin: 4px 0; text-decoration: none; display: block; padding: 10px; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background-color: var(--secondary); color: white; }
+        .main-content { min-height: 100vh; background-color: var(--bg); }
+        .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); background: white; transition: 0.3s; }
+        .card-custom:hover { transform: translateY(-2px); }
+        .status-present { color: var(--success); font-weight: bold; }
+        .status-late { color: var(--warning); font-weight: bold; }
+        .status-leave { color: var(--secondary); font-weight: bold; }
+        .status-absent { color: var(--danger); font-weight: bold; }
+        .toggle-link { color: var(--secondary); cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen" class="container">
+        <div class="row justify-content-center align-items-center" style="min-height: 100vh;">
+            <div class="col-md-6 col-lg-5">
+                
+                <div class="card card-custom p-4 shadow" id="box-login">
+                    <div class="text-center mb-4">
+                        <i class="fa-solid fa-graduation-cap fa-3x text-primary mb-2"></i>
+                        <h3 class="fw-bold text-dark">HỆ THỐNG ĐIỂM DANH</h3>
+                        <p class="text-muted small">Học viện Phụ nữ Việt Nam & Devmaster</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tên tài khoản</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" id="txt-username" class="form-control" placeholder="Nhập tên tài khoản...">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Mật khẩu</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" id="txt-password" class="form-control" placeholder="Nhập mật khẩu...">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100 fw-bold mb-3" onclick="handleLogin()">Đăng Nhập</button>
+                    <div class="text-center">
+                        <p class="small m-0">Chưa có tài khoản? <span class="toggle-link fw-bold" onclick="toggleAuthForm(true)">Đăng ký tài khoản mới ở đây</span></p>
+                    </div>
+                </div>
+
+                <div class="card card-custom p-4 shadow d-none" id="box-register">
+                    <div class="text-center mb-3">
+                        <i class="fa-solid fa-user-plus fa-2x text-success mb-2"></i>
+                        <h4 class="fw-bold text-dark">ĐĂNG KÝ THÀNH VIÊN</h4>
+                        <p class="text-muted small">Tạo tài khoản Giáo viên hoặc Học viên</p>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Vai trò thành viên</label>
+                        <select id="reg-role" class="form-select form-select-sm">
+                            <option value="Giáo viên">Giáo viên</option>
+                            <option value="Học viên">Học viên</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Tên tài khoản đăng nhập</label>
+                        <input type="text" id="reg-username" class="form-control form-control-sm" placeholder="Nhập tên tài khoản...">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Mật khẩu</label>
+                        <input type="password" id="reg-password" class="form-control form-control-sm" placeholder="Nhập mật khẩu...">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Họ và tên đầy đủ</label>
+                        <input type="text" id="reg-fullname" class="form-control form-control-sm" placeholder="Nhập họ và tên...">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                        <input type="tel" id="reg-phone" class="form-control form-control-sm" placeholder="Nhập số điện thoại...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Địa chỉ Email <span class="text-danger">*</span></label>
+                        <input type="email" id="reg-email" class="form-control form-control-sm" placeholder="Nhập email...">
+                    </div>
+                    <button class="btn btn-success w-100 fw-bold mb-2" onclick="handleRegister()">Xác Nhận Đăng Ký</button>
+                    <div class="text-center">
+                        <span class="toggle-link small fw-semibold" onclick="toggleAuthForm(false)">Quay lại Đăng nhập</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="app-screen" class="container-fluid d-none">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 sidebar p-3 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="text-center py-3 border-bottom border-secondary mb-3">
+                        <h5 class="fw-bold m-0 text-uppercase text-info">Devmaster</h5>
+                        <small class="text-white-50">Attendance System</small>
+                    </div>
+                    <ul class="nav flex-column" id="menu-list">
+                        </ul>
+                </div>
+                <div class="border-top border-secondary pt-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-light text-dark rounded-circle text-center fw-bold me-2" style="width: 35px; height:35px; line-height:35px;" id="user-avatar">U</div>
+                        <div style="font-size: 0.85rem;">
+                            <div class="fw-bold text-truncate" style="max-width: 120px;" id="lbl-user-fullname">...</div>
+                            <span class="badge bg-secondary p-1" style="font-size: 0.7rem;" id="lbl-user-role">...</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger btn-sm w-100 fw-bold" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</button>
+                </div>
+            </div>
+
+            <div class="col-md-9 col-lg-10 main-content p-4">
+                
+                <div id="view-dashboard" class="app-view">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Dashboard</h4>
+                    <div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card card-custom p-3 bg-primary text-white">
+            <small class="text-uppercase fw-semibold">Tổng Số Lớp Học</small>
+            <h2 class="fw-bold m-0 mt-1" id="dash-classes-count">1 Lớp</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-custom p-3 bg-success text-white">
+            <small class="text-uppercase fw-semibold">Tổng Số Học Viên</small>
+            <h2 class="fw-bold m-0 mt-1" id="dash-students-count">3 HV</h2>
+        </div>
+    </div>
+    <div class="col-md-3" id="card-dash-teachers">
+        <div class="card card-custom p-3 bg-warning text-dark">
+            <small class="text-uppercase fw-semibold">Tổng Số Giảng Viên</small>
+            <h2 class="fw-bold m-0 mt-1" id="dash-teachers-count">1 GV</h2>
+        </div>
+    </div>
+    <div class="col-md-3" id="card-dash-alert">
+        <div class="card card-custom p-3 bg-danger text-white">
+            <small class="text-uppercase fw-semibold">Cảnh Báo Chuyên Cần</small>
+            <h2 class="fw-bold m-0 mt-1" id="dash-alert-count">0 Học viên</h2>
+        </div>
+    </div>
+</div>
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold mb-3 text-secondary"><i class="fa-solid fa-bell me-2 text-warning"></i>Thông Báo</h5>
+                        <div class="list-group" id="list-notifications">
+                            </div>
+                    </div>
+                </div>
+
+                <div id="view-management" class="app-view d-none">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-folder-open me-2 text-primary"></i>Hồ Sơ Dữ Liệu Hệ Thống</h4>
+                    
+                    <ul class="nav nav-tabs mb-3" id="mgmtTabs" role="tablist">
+                        <li class="nav-item"><button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#tab-classes" onclick="renderMgmtClasses()">Quản lý Lớp Học</button></li>
+                        <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#tab-students" onclick="renderMgmtStudents()">Quản lý Học Viên</button></li>
+                        <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#tab-teachers" onclick="renderMgmtTeachers()">Quản lý Giảng Viên</button></li>
+                        <li class="nav-item"><button class="nav-link fw-bold text-primary" data-bs-toggle="tab" data-bs-target="#tab-sessions" onclick="renderMgmtSessions()"><i class="fa-solid fa-calendar-days me-1"></i>Quản lý Buổi Học</button></li>
+                    </ul>
+                    
+                    <div class="tab-content bg-white p-3 rounded border">
+                        <div class="tab-pane fade show active" id="tab-classes">
+                            <div class="d-flex justify-content-between mb-3">
+                                <h6 class="fw-bold text-secondary">Danh sách lớp học hiện hành</h6>
+                                <button class="btn btn-sm btn-primary fw-bold" onclick="showClassModal()"><i class="fa-solid fa-plus me-1"></i>Thêm Lớp Mới</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-secondary">
+                                        <tr><th>Mã lớp</th><th>Tên lớp học</th><th>Khóa học</th><th>Phòng học</th><th>Giảng viên</th><th style="width:130px;">Hành động</th></tr>
+                                    </thead>
+                                    <tbody id="mgmt-classes-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="tab-students">
+                            <div class="d-flex justify-content-between mb-3">
+                                <h6 class="fw-bold text-secondary">Danh sách học viên hệ thống</h6>
+                                <button class="btn btn-sm btn-success fw-bold" onclick="showStudentModal()"><i class="fa-solid fa-plus me-1"></i>Thêm Học Viên</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-secondary">
+                                        <tr><th>Mã học viên</th><th>Họ và tên</th><th>Số điện thoại</th><th>Email</th><th>Lớp</th><th style="width:130px;">Hành động</th></tr>
+                                    </thead>
+                                    <tbody id="mgmt-students-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="tab-teachers">
+                            <div class="d-flex justify-content-between mb-3">
+                                <h6 class="fw-bold text-secondary">Danh sách hồ sơ giảng viên</h6>
+                                <button class="btn btn-sm btn-warning fw-bold text-dark" onclick="showTeacherModal()"><i class="fa-solid fa-plus me-1"></i>Thêm Giảng Viên</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-secondary">
+                                        <tr><th>Mã GV</th><th>Họ và tên</th><th>Số điện thoại</th><th>Email</th><th>Chuyên môn</th><th style="width:130px;">Hành động</th></tr>
+                                    </thead>
+                                    <tbody id="mgmt-teachers-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="tab-sessions">
+                            <div class="d-flex justify-content-between mb-3">
+                                <h6 class="fw-bold text-secondary">Danh sách quản lý buổi học cụ thể</h6>
+                                <button class="btn btn-sm btn-primary fw-bold" onclick="showSessionModal()"><i class="fa-solid fa-plus me-1"></i>Tạo Buổi Học Mới</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-secondary">
+                                        <tr><th>Mã buổi</th><th>Thuộc Lớp</th><th>Ngày học</th><th>Nội dung bài học học viên</th><th style="width:130px;">Hành động</th></tr>
+                                    </thead>
+                                    <tbody id="mgmt-sessions-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-attendance" class="app-view d-none">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-square-check me-2 text-primary"></i>Điểm Danh</h4>
+                    <div class="card card-custom p-3 mb-4">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Chọn lớp học được phân công:</label>
+                                <select class="form-select" id="sel-class-attendance" onchange="updateSessionDropdown(); loadAttendanceTable();"></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Chọn buổi học / Ngày học:</label>
+                                <select class="form-select" id="sel-session-attendance" onchange="loadAttendanceTable()"></select>
+                            </div>
+                            <div class="col-md-4"><button class="btn btn-primary w-100 fw-bold" onclick="loadAttendanceTable()"><i class="fa-solid fa-rotate me-2"></i>Tải lại danh sách</button></div>
+                        </div>
+                    </div>
+
+                    <div class="card card-custom p-4 d-none" id="attendance-table-card">
+                        <h5 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-users-viewfinder me-2"></i>Bảng danh sách chi tiết học viên lớp</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle border">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Mã HV</th>
+                                        <th>Họ và Tên Học Viên</th>
+                                        <th>Thông Tin Liên Hệ (SĐT / Email)</th>
+                                        <th style="width: 30%;">Trạng thái điểm danh</th>
+                                        <th>Ghi chú lý do chi tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-attendance-body"></tbody>
+                            </table>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button class="btn btn-success btn-lg px-5 fw-bold shadow-sm" onclick="saveAttendance()"><i class="fa-solid fa-floppy-disk me-2"></i>ĐỒNG BỘ & LƯU KẾT QUẢ ĐIỂM DANH</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-history" class="app-view d-none">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>Lịch Sử Điểm Danh Hệ Thống</h4>
+                    <div class="card card-custom p-4">
+                        <table class="table table-bordered table-striped align-middle">
+                            <thead class="table-light"><tr><th>Mã HV</th><th>Họ tên</th><th>Buổi học</th><th>Thời gian thực hiện</th><th>Trạng thái</th><th>Ghi chú</th><th>Người ghi nhận</th></tr></thead>
+                            <tbody id="table-history-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="view-reports" class="app-view d-none">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-chart-column me-2 text-primary"></i>Thống Kê Báo Cáo Chuyên Cần</h4>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="card card-custom p-4">
+                                <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-file-export me-2"></i>Xuất Báo Cáo Định Dạng</h6>
+                                <div class="d-flex gap-3">
+                                    <button class="btn btn-outline-success fw-bold flex-fill" onclick="Swal.fire('Xuất file Microsoft Excel','Đã trích xuất dữ liệu chuyên cần thành công ra file Excel!','success')"><i class="fa-regular fa-file-excel me-2 fa-lg"></i>Xuất Excel (.xlsx)</button>
+                                    <button class="btn btn-outline-danger fw-bold flex-fill" onclick="Swal.fire('Xuất file Adobe PDF','Đã tạo tập tin PDF báo cáo chuyên cần thành công!','success')"><i class="fa-regular fa-file-pdf me-2 fa-lg"></i>Xuất PDF (.pdf)</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card card-custom p-4">
+                                <h6 class="fw-bold text-danger mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>Học viên nghỉ quá số buổi</h6>
+                                <ul class="list-group" id="report-danger-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="text-center py-4 mt-5 text-muted border-top">
+                    <p class="m-0">© 2026 Hệ thống Quản lý Điểm danh Sinh viên. Phát triển bởi <strong>Nguyễn Đăng Đạt</strong>.</p>
+                    <p class="small m-0 text-secondary">Học viện Phụ nữ Việt Nam & Viện Công nghệ và Đào tạo Devmaster</p>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalSession" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title fw-bold" id="modalSessionTitle">Thông tin buổi học</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="form-session-idx">
+                    <div class="mb-3"><label class="form-label fw-semibold">Mã buổi học</label><input type="text" id="form-session-id" class="form-control" placeholder="Ví dụ: 1, 2, 3..."></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Thuộc lớp học</label><select id="form-session-class" class="form-select"></select></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Ngày học</label><input type="date" id="form-session-date" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Nội dung bài học chi tiết</label><input type="text" id="form-session-lesson" class="form-control" placeholder="Ví dụ: Thiết kế cấu trúc API Backend..."></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button><button type="button" class="btn btn-primary fw-bold" onclick="saveSessionForm()">Lưu thông tin</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalClass" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title fw-bold" id="modalClassTitle">Thông tin lớp học</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="form-class-idx">
+                    <div class="mb-3"><label class="form-label fw-semibold">Mã lớp học</label><input type="text" id="form-class-id" class="form-control" placeholder="Ví dụ: L01, L02..."></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Tên lớp học</label><input type="text" id="form-class-name" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Khóa học</label><input type="text" id="form-class-course" class="form-control" placeholder="K2026"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Phòng học</label><input type="text" id="form-class-room" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Giảng viên phụ trách</label><select id="form-class-teacher" class="form-select"></select></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button><button type="button" class="btn btn-primary fw-bold" onclick="saveClassForm()">Lưu thông tin</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalStudent" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title fw-bold" id="modalStudentTitle">Thông tin học viên</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="form-student-idx">
+                    <div class="mb-3"><label class="form-label fw-semibold">Mã học viên</label><input type="text" id="form-student-id" class="form-control" placeholder="Ví dụ: HV001..."></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Họ và tên</label><input type="text" id="form-student-name" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Số điện thoại</label><input type="tel" id="form-student-phone" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Địa chỉ Email</label><input type="email" id="form-student-email" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Xếp vào lớp</label><select id="form-student-class" class="form-select"></select></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button><button type="button" class="btn btn-primary fw-bold" onclick="saveStudentForm()">Lưu thông tin</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalTeacher" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title fw-bold" id="modalTeacherTitle">Thông tin giảng viên</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="form-teacher-idx">
+                    <div class="mb-3"><label class="form-label fw-semibold">Mã giảng viên</label><input type="text" id="form-teacher-id" class="form-control" placeholder="Ví dụ: GV001..."></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Họ và tên giảng viên</label><input type="text" id="form-teacher-name" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Số điện thoại</label><input type="tel" id="form-teacher-phone" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Địa chỉ Email</label><input type="email" id="form-teacher-email" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Chuyên môn phụ trách</label><input type="text" id="form-teacher-spec" class="form-control" placeholder="Ví dụ: Python, Web React..."></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button><button type="button" class="btn btn-primary fw-bold" onclick="saveTeacherForm()">Lưu thông tin</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const defaultAdmin = { username: 'admin', password: '123', fullName: 'Nguyễn Đăng Đạt', role: 'Quản trị viên', avatar: 'Đ' };
+        let loggedInUser = null;
+
+        // Khởi tạo kho dữ liệu gốc ban đầu nếu LocalStorage trống rỗng
+        function initLocalStorageDB() {
+            if (!localStorage.getItem('db_classes')) {
+                const initialClasses = [{ id: 'L01', name: 'Lập trình Web & Python nâng cao', course: 'K2026', room: 'Phòng Lab 302', teacher: 'Phạm Minh Hoàng' }];
+                localStorage.setItem('db_classes', JSON.stringify(initialClasses));
+            }
+            if (!localStorage.getItem('db_students')) {
+                const initialStudents = [
+                    { id: 'HV001', name: 'Nguyễn Đăng Đạt', phone: '0912345678', email: 'dat222@gmail.com', classId: 'L01' }, // Đã chuẩn hóa về L01 đồng bộ dữ liệu mẫu
+                    { id: 'HV002', name: 'Trần Thị Bình', phone: '0987654321', email: 'binhtt@gmail.com', classId: 'L01' },
+                    { id: 'HV003', name: 'Lê Hoàng Long', phone: '0933444555', email: 'longlh@gmail.com', classId: 'L01' }
+                ];
+                localStorage.setItem('db_students', JSON.stringify(initialStudents));
+            }
+            if (!localStorage.getItem('db_teachers')) {
+                const initialTeachers = [{ id: 'GV001', name: 'Phạm Minh Hoàng', phone: '0944555666', email: 'hoangpm@devmaster.edu.vn', spec: 'Python Frameworks, Web Responsive' }];
+                localStorage.setItem('db_teachers', JSON.stringify(initialTeachers));
+            }
+            // KHỞI TẠO MỚI: Danh sách các buổi học động tự lưu trữ
+            if (!localStorage.getItem('db_sessions')) {
+                const initialSessions = [
+                    { id: '1', classId: 'L01', date: '2026-05-16', lesson: 'Thiết kế cấu trúc API Backend' },
+                    { id: '2', classId: 'L01', date: '2026-05-18', lesson: 'Kết nối Cơ sở dữ liệu và Frontend' },
+                    { id: '3', classId: 'L01', date: '2026-05-20', lesson: 'Xây dựng hệ thống Xác thực người dùng' }
+                ];
+                localStorage.setItem('db_sessions', JSON.stringify(initialSessions));
+            }
+        }
+
+        function toggleAuthForm(showRegister) {
+            if (showRegister) {
+                document.getElementById('box-login').classList.add('d-none');
+                document.getElementById('box-register').classList.remove('d-none');
+            } else {
+                document.getElementById('box-register').classList.add('d-none');
+                document.getElementById('box-login').classList.remove('d-none');
+            }
+        }
+
+        function handleRegister() {
+            const role = document.getElementById('reg-role').value;
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const fullName = document.getElementById('reg-fullname').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+
+            if (!username || !password || !fullName || !phone || !email) {
+                Swal.fire('Thiếu thông tin', 'Vui lòng điền đầy đủ thông tin để đăng ký tài khoản!', 'warning');
+                return;
+            }
+
+            let localUsers = JSON.parse(localStorage.getItem('registered_users')) || [];
+            if (username.toLowerCase() === 'admin' || localUsers.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                Swal.fire('Lỗi', 'Tên đăng nhập này đã tồn tại trong hệ thống!', 'error');
+                return;
+            }
+
+            localUsers.push({ username, password, fullName, role, phone, email, avatar: fullName.charAt(0).toUpperCase() });
+            localStorage.setItem('registered_users', JSON.stringify(localUsers));
+            Swal.fire('Đăng ký thành công', `Tài khoản ${username} đã được tạo!`, 'success');
+            
+            toggleAuthForm(false);
+        }
+
+        function handleLogin() {
+    const userInp = document.getElementById('txt-username').value.trim();
+    const passInp = document.getElementById('txt-password').value.trim();
+    let foundUser = null;
+
+    if (userInp.toLowerCase() === defaultAdmin.username && passInp === defaultAdmin.password) {
+        foundUser = defaultAdmin;
+    } else {
+        let localUsers = JSON.parse(localStorage.getItem('registered_users')) || [];
+        foundUser = localUsers.find(u => u.username === userInp && u.password === passInp);
+    }
+
+    if (!foundUser) {
+        Swal.fire('Lỗi', 'Sai tài khoản hoặc mật khẩu hệ thống!', 'error');
+        return;
+    }
+
+    loggedInUser = foundUser;
+    document.getElementById('auth-screen').classList.add('d-none');
+    document.getElementById('app-screen').classList.remove('d-none');
+    document.getElementById('lbl-user-fullname').innerText = foundUser.fullName;
+    document.getElementById('lbl-user-role').innerText = foundUser.role;
+    document.getElementById('user-avatar').innerText = foundUser.avatar;
+
+    // --- ĐOẠN CODE THÊM MỚI ĐỂ ẨN 2 THẺ THEO VAI TRÒ ---
+    const cardTeachers = document.getElementById('card-dash-teachers');
+    const cardAlert = document.getElementById('card-dash-alert');
+    
+    if (loggedInUser.role === 'Học viên') {
+        if (cardTeachers) cardTeachers.classList.add('d-none');
+        if (cardAlert) cardAlert.classList.add('d-none');
+    } else {
+        if (cardTeachers) cardTeachers.classList.remove('d-none');
+        if (cardAlert) cardAlert.classList.remove('d-none');
+    }
+    // --------------------------------------------------
+
+    buildMenu();
+    updateDashboardCounters();
+    initDataAndNotifications();
+    switchView('view-dashboard');
+    populateAttendanceDropdowns();
+}
+
+        function buildMenu() {
+            const menu = document.getElementById('menu-list');
+            menu.innerHTML = '';
+            let links = [];
+
+            if (loggedInUser.role === 'Quản trị viên') {
+                links = [
+                    { target: 'view-dashboard', icon: 'fa-chart-pie', text: 'Dashboard' },
+                    { target: 'view-management', icon: 'fa-folder-open', text: 'Hồ sơ hệ thống' },
+                    { target: 'view-attendance', icon: 'fa-square-check', text: 'Điểm danh lớp' },
+                    { target: 'view-history', icon: 'fa-clock-rotate-left', text: 'Lịch sử hệ thống' },
+                    { target: 'view-reports', icon: 'fa-chart-column', text: 'Báo cáo thống kê' }
+                ];
+            } else if (loggedInUser.role === 'Giáo viên') {
+                links = [
+                    { target: 'view-dashboard', icon: 'fa-chart-pie', text: 'Dashboard' },
+                    { target: 'view-attendance', icon: 'fa-square-check', text: 'Điểm danh lớp' },
+                    { target: 'view-history', icon: 'fa-clock-rotate-left', text: 'Lịch sử lớp dạy' }
+                ];
+            } else {
+                links = [
+                    { target: 'view-dashboard', icon: 'fa-chart-pie', text: 'Tổng quan cá nhân' },
+                    { target: 'view-history', icon: 'fa-clock-rotate-left', text: 'Lịch sử cá nhân' }
+                ];
+            }
+
+            links.forEach((l, index) => {
+                menu.innerHTML += `<li class="nav-item"><a class="nav-link ${index===0?'active':''}" href="#" onclick="switchView('${l.target}', this)"><i class="fa-solid ${l.icon} me-2"></i>${l.text}</a></li>`;
+            });
+        }
+
+        function switchView(viewId, element = null) {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.add('d-none'));
+            document.getElementById(viewId).classList.remove('d-none');
+            if (element) {
+                document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+                element.classList.add('active');
+            }
+            if (viewId === 'view-management') { renderMgmtClasses(); }
+            if (viewId === 'view-history') { renderHistoryTable(); }
+        }
+
+        function updateDashboardCounters() {
+            const cCount = JSON.parse(localStorage.getItem('db_classes')) || [];
+            const sCount = JSON.parse(localStorage.getItem('db_students')) || [];
+            const tCount = JSON.parse(localStorage.getItem('db_teachers')) || [];
+            
+            document.getElementById('dash-classes-count').innerText = cCount.length + " Lớp";
+            document.getElementById('dash-students-count').innerText = sCount.length + " HV";
+            document.getElementById('dash-teachers-count').innerText = tCount.length + " GV";
+        }
+
+        function initDataAndNotifications() {
+            const savedHistory = JSON.parse(localStorage.getItem('attendance_db_history')) || [];
+            const absentCountLong = savedHistory.filter(h => h.studentId === 'HV003' && h.status === 'Vắng không phép').length;
+            
+            const notifBox = document.getElementById('list-notifications');
+            const dangerList = document.getElementById('report-danger-list');
+            notifBox.innerHTML = '';
+            dangerList.innerHTML = '';
+
+            if (absentCountLong >= 3) {
+                document.getElementById('dash-alert-count').innerText = "1 Học viên";
+                notifBox.innerHTML += `
+                    <div class="list-group-item list-group-item-danger d-flex justify-content-between align-items-center mb-2 rounded border-start border-danger border-5">
+                        <div><strong>⚠️ CẢNH BÁO NGHỈ QUÁ GIỚI HẠN:</strong> Học viên <strong>Lê Hoàng Long (HV003)</strong> đã nghỉ quá 3 buổi không phép tại lớp L01!</div>
+                        <span class="badge bg-danger rounded-pill">${absentCountLong} buổi vắng</span>
+                    </div>`;
+                dangerList.innerHTML += `<li class="list-group-item d-flex justify-content-between align-items-center text-danger fw-bold">HV003 - Lê Hoàng Long <span class="badge bg-danger">Vắng ${absentCountLong} buổi (Cấm thi)</span></li>`;
+            } else {
+                document.getElementById('dash-alert-count').innerText = "0 Học viên";
+                dangerList.innerHTML += `<li class="list-group-item text-muted">Hiện tại không có học viên nào vượt quá số buổi nghỉ cho phép.</li>`;
+            }
+            notifBox.innerHTML += `<div class="list-group-item list-group-item-info mb-2 rounded"><strong>📢 Nhắc nhở:</strong> Lớp học L01 sắp diễn ra. </div>`;
+        }
+
+        function populateAttendanceDropdowns() {
+            const classes = JSON.parse(localStorage.getItem('db_classes')) || [];
+            const selectAtt = document.getElementById('sel-class-attendance');
+            selectAtt.innerHTML = '';
+            classes.forEach(c => {
+                selectAtt.innerHTML += `<option value="${c.id}">${c.id} - ${c.name}</option>`;
+            });
+            updateSessionDropdown();
+        }
+
+        // TỰ ĐỘNG CẬP NHẬT DROPDOWN BUỔI HỌC THEO LỚP ĐƯỢC CHỌN (ĐỘNG)
+        function updateSessionDropdown() {
+            const currentClassId = document.getElementById('sel-class-attendance').value;
+            const sessions = JSON.parse(localStorage.getItem('db_sessions')) || [];
+            const filteredSessions = sessions.filter(s => s.classId === currentClassId);
+            
+            const sessionSelect = document.getElementById('sel-session-attendance');
+            sessionSelect.innerHTML = '';
+            
+            if (filteredSessions.length === 0) {
+                sessionSelect.innerHTML = '<option value="">-- Chưa thiết lập buổi học nào --</option>';
+                return;
+            }
+            
+            filteredSessions.forEach(s => {
+                sessionSelect.innerHTML += `<option value="${s.id}">Buổi ${s.id} (Ngày ${s.date}) - ${s.lesson}</option>`;
+            });
+        }
+
+        // ==========================================
+        // PHẦN MỚI: QUẢN LÝ CÁC BUỔI HỌC (CRUD)
+        // ==========================================
+        function renderMgmtSessions() {
+            const sessions = JSON.parse(localStorage.getItem('db_sessions')) || [];
+            const tbody = document.getElementById('mgmt-sessions-body');
+            tbody.innerHTML = '';
+            sessions.forEach((s, idx) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>Buổi ${s.id}</strong></td>
+                        <td><span class="badge bg-primary">${s.classId}</span></td>
+                        <td>${s.date}</td>
+                        <td>${s.lesson}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="showSessionModal(${idx})"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteSession(${idx})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function showSessionModal(idx = null) {
+            const classes = JSON.parse(localStorage.getItem('db_classes')) || [];
+            const cSelect = document.getElementById('form-session-class');
+            cSelect.innerHTML = '';
+            classes.forEach(c => { cSelect.innerHTML += `<option value="${c.id}">${c.id} - ${c.name}</option>`; });
+
+            if (idx === null) {
+                document.getElementById('modalSessionTitle').innerText = "Thêm Buổi Học Mới";
+                document.getElementById('form-session-idx').value = "";
+                document.getElementById('form-session-id').value = "";
+                document.getElementById('form-session-id').disabled = false;
+                document.getElementById('form-session-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('form-session-lesson').value = "";
+            } else {
+                const sessions = JSON.parse(localStorage.getItem('db_sessions')) || [];
+                const s = sessions[idx];
+                document.getElementById('modalSessionTitle').innerText = "Cập Nhật Buổi Học";
+                document.getElementById('form-session-idx').value = idx;
+                document.getElementById('form-session-id').value = s.id;
+                document.getElementById('form-session-id').disabled = true;
+                document.getElementById('form-session-date').value = s.date;
+                document.getElementById('form-session-lesson').value = s.lesson;
+                cSelect.value = s.classId;
+            }
+            new bootstrap.Modal(document.getElementById('modalSession')).show();
+        }
+
+        function saveSessionForm() {
+            const idx = document.getElementById('form-session-idx').value;
+            const id = document.getElementById('form-session-id').value.trim();
+            const classId = document.getElementById('form-session-class').value;
+            const date = document.getElementById('form-session-date').value;
+            const lesson = document.getElementById('form-session-lesson').value.trim();
+
+            if (!id || !lesson || !date) {
+                Swal.fire('Thông báo', 'Vui lòng điền đầy đủ dữ liệu buổi học!', 'warning'); return;
+            }
+
+            let sessions = JSON.parse(localStorage.getItem('db_sessions')) || [];
+
+            if (idx === "") {
+                if (sessions.some(s => s.id === id && s.classId === classId)) { 
+                    Swal.fire('Lỗi', 'Số thứ tự buổi học này đã tồn tại ở lớp đã chọn!', 'error'); return; 
+                }
+                sessions.push({ id, classId, date, lesson });
+            } else {
+                sessions[idx] = { id, classId, date, lesson };
+            }
+
+            localStorage.setItem('db_sessions', JSON.stringify(sessions));
+            bootstrap.Modal.getInstance(document.getElementById('modalSession')).hide();
+            Swal.fire('Thành công', 'Dữ liệu buổi học đã được thiết lập!', 'success');
+            renderMgmtSessions();
+            updateSessionDropdown();
+        }
+
+        function deleteSession(idx) {
+            Swal.fire({
+                title: 'Xác nhận xóa?', text: "Dữ liệu cấu hình buổi học này sẽ bị xóa khỏi bộ nhớ đệm!",
+                icon: 'warning', showCancelButton: true, confirmButtonColor: '#e74c3c', confirmButtonText: 'Đồng ý xóa'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let sessions = JSON.parse(localStorage.getItem('db_sessions')) || [];
+                    sessions.splice(idx, 1);
+                    localStorage.setItem('db_sessions', JSON.stringify(sessions));
+                    Swal.fire('Đã xóa', 'Xóa buổi học thành công!', 'success');
+                    renderMgmtSessions();
+                    updateSessionDropdown();
+                }
+            });
+        }
+
+        // ==========================================
+        // PHẦN 1: QUẢN LÝ LỚP HỌC (CRUD)
+        // ==========================================
+        function renderMgmtClasses() {
+            const classes = JSON.parse(localStorage.getItem('db_classes')) || [];
+            const tbody = document.getElementById('mgmt-classes-body');
+            tbody.innerHTML = '';
+            classes.forEach((c, idx) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${c.id}</strong></td>
+                        <td>${c.name}</td>
+                        <td><span class="badge bg-secondary">${c.course}</span></td>
+                        <td>${c.room}</td>
+                        <td>${c.teacher}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="showClassModal(${idx})"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteClass(${idx})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+            });
+            updateDashboardCounters();
+        }
+
+        function showClassModal(idx = null) {
+            const teachers = JSON.parse(localStorage.getItem('db_teachers')) || [];
+            const tSelect = document.getElementById('form-class-teacher');
+            tSelect.innerHTML = '';
+            teachers.forEach(t => { tSelect.innerHTML += `<option value="${t.name}">${t.name}</option>`; });
+
+            if (idx === null) {
+                document.getElementById('modalClassTitle').innerText = "Thêm Lớp Học Mới";
+                document.getElementById('form-class-idx').value = "";
+                document.getElementById('form-class-id').value = "";
+                document.getElementById('form-class-id').disabled = false;
+                document.getElementById('form-class-name').value = "";
+                document.getElementById('form-class-course').value = "K2026";
+                document.getElementById('form-class-room').value = "";
+            } else {
+                const classes = JSON.parse(localStorage.getItem('db_classes')) || [];
+                const c = classes[idx];
+                document.getElementById('modalClassTitle').innerText = "Cập Nhật Lớp Học";
+                document.getElementById('form-class-idx').value = idx;
+                document.getElementById('form-class-id').value = c.id;
+                document.getElementById('form-class-id').disabled = true;
+                document.getElementById('form-class-name').value = c.name;
+                document.getElementById('form-class-course').value = c.course;
+                document.getElementById('form-class-room').value = c.room;
+                tSelect.value = c.teacher;
+            }
+            new bootstrap.Modal(document.getElementById('modalClass')).show();
+        }
+
+        function saveClassForm() {
+            const idx = document.getElementById('form-class-idx').value;
+            const id = document.getElementById('form-class-id').value.trim().toUpperCase();
+            const name = document.getElementById('form-class-name').value.trim();
+            const course = document.getElementById('form-class-course').value.trim();
+            const room = document.getElementById('form-class-room').value.trim();
+            const teacher = document.getElementById('form-class-teacher').value;
+
+            if (!id || !name || !room) {
+                Swal.fire('Thông báo', 'Vui lòng điền đầy đủ dữ liệu lớp học!', 'warning'); return;
+            }
+
+            let classes = JSON.parse(localStorage.getItem('db_classes')) || [];
+
+            if (idx === "") {
+                if (classes.some(c => c.id === id)) { Swal.fire('Lỗi', 'Mã lớp học này đã tồn tại!', 'error'); return; }
+                classes.push({ id, name, course, room, teacher });
+            } else {
+                classes[idx] = { id, name, course, room, teacher };
+            }
+
+            localStorage.setItem('db_classes', JSON.stringify(classes));
+            bootstrap.Modal.getInstance(document.getElementById('modalClass')).hide();
+            Swal.fire('Thành công', 'Hồ sơ lớp học đã được cập nhật!', 'success');
+            renderMgmtClasses();
+            populateAttendanceDropdowns();
+        }
+
+        function deleteClass(idx) {
+            Swal.fire({
+                title: 'Xác nhận xóa?', text: "Học viên thuộc lớp này sẽ mất liên kết lớp tương ứng!",
+                icon: 'warning', showCancelButton: true, confirmButtonColor: '#e74c3c', confirmButtonText: 'Đồng ý xóa'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let classes = JSON.parse(localStorage.getItem('db_classes')) || [];
+                    classes.splice(idx, 1);
+                    localStorage.setItem('db_classes', JSON.stringify(classes));
+                    Swal.fire('Đã xóa', 'Xóa hồ sơ lớp học thành công!', 'success');
+                    renderMgmtClasses();
+                    populateAttendanceDropdowns();
+                }
+            });
+        }
+
+        // ==========================================
+        // PHẦN 2: QUẢN LÝ HỌC VIÊN (CRUD)
+        // ==========================================
+        function renderMgmtStudents() {
+            const students = JSON.parse(localStorage.getItem('db_students')) || [];
+            const tbody = document.getElementById('mgmt-students-body');
+            tbody.innerHTML = '';
+            students.forEach((s, idx) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${s.id}</strong></td>
+                        <td class="fw-semibold text-dark">${s.name}</td>
+                        <td>${s.phone}</td>
+                        <td>${s.email}</td>
+                        <td><span class="badge bg-primary">${s.classId}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="showStudentModal(${idx})"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteStudent(${idx})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+            });
+            updateDashboardCounters();
+        }
+
+        function showStudentModal(idx = null) {
+            const classes = JSON.parse(localStorage.getItem('db_classes')) || [];
+            const cSelect = document.getElementById('form-student-class');
+            cSelect.innerHTML = '';
+            classes.forEach(c => { cSelect.innerHTML += `<option value="${c.id}">${c.id} - ${c.name}</option>`; });
+
+            if (idx === null) {
+                document.getElementById('modalStudentTitle').innerText = "Thêm Học Viên Mới";
+                document.getElementById('form-student-idx').value = "";
+                document.getElementById('form-student-id').value = "";
+                document.getElementById('form-student-id').disabled = false;
+                document.getElementById('form-student-name').value = "";
+                document.getElementById('form-student-phone').value = "";
+                document.getElementById('form-student-email').value = "";
+            } else {
+                const students = JSON.parse(localStorage.getItem('db_students')) || [];
+                const s = students[idx];
+                document.getElementById('modalStudentTitle').innerText = "Cập Nhật Thông Tin Học Viên";
+                document.getElementById('form-student-idx').value = idx;
+                document.getElementById('form-student-id').value = s.id;
+                document.getElementById('form-student-id').disabled = true;
+                document.getElementById('form-student-name').value = s.name;
+                document.getElementById('form-student-phone').value = s.phone;
+                document.getElementById('form-student-email').value = s.email;
+                cSelect.value = s.classId;
+            }
+            new bootstrap.Modal(document.getElementById('modalStudent')).show();
+        }
+
+        function saveStudentForm() {
+            const idx = document.getElementById('form-student-idx').value;
+            const id = document.getElementById('form-student-id').value.trim().toUpperCase();
+            const name = document.getElementById('form-student-name').value.trim();
+            const phone = document.getElementById('form-student-phone').value.trim();
+            const email = document.getElementById('form-student-email').value.trim();
+            const classId = document.getElementById('form-student-class').value;
+
+            if (!id || !name || !phone || !email) {
+                Swal.fire('Thông báo', 'Vui lòng nhập đầy đủ thông tin hồ sơ học viên!', 'warning'); return;
+            }
+
+            let students = JSON.parse(localStorage.getItem('db_students')) || [];
+
+            if (idx === "") {
+                if (students.some(s => s.id === id)) { Swal.fire('Lỗi', 'Mã số học viên này đã tồn tại!', 'error'); return; }
+                students.push({ id, name, phone, email, classId });
+            } else {
+                students[idx] = { id, name, phone, email, classId };
+            }
+
+            localStorage.setItem('db_students', JSON.stringify(students));
+            bootstrap.Modal.getInstance(document.getElementById('modalStudent')).hide();
+            Swal.fire('Thành công', 'Cơ sở dữ liệu học viên đã được cập nhật!', 'success');
+            renderMgmtStudents();
+        }
+
+        function deleteStudent(idx) {
+            Swal.fire({
+                title: 'Bạn chắc chắn muốn xóa?', text: "Mọi dữ liệu cá nhân của học viên này sẽ bị gỡ bỏ vĩnh viễn!",
+                icon: 'warning', showCancelButton: true, confirmButtonColor: '#e74c3c', confirmButtonText: 'Đồng ý xóa'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let students = JSON.parse(localStorage.getItem('db_students')) || [];
+                    students.splice(idx, 1);
+                    localStorage.setItem('db_students', JSON.stringify(students));
+                    Swal.fire('Đã xóa', 'Xóa thành công học viên ra khỏi hệ thống!', 'success');
+                    renderMgmtStudents();
+                }
+            });
+        }
+
+        // ==========================================
+        // PHẦN 3: QUẢN LÝ GIẢNG VIÊN (CRUD)
+        // ==========================================
+        function renderMgmtTeachers() {
+            const teachers = JSON.parse(localStorage.getItem('db_teachers')) || [];
+            const tbody = document.getElementById('mgmt-teachers-body');
+            tbody.innerHTML = '';
+            teachers.forEach((t, idx) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${t.id}</strong></td>
+                        <td class="fw-semibold text-dark">${t.name}</td>
+                        <td>${t.phone}</td>
+                        <td>${t.email}</td>
+                        <td><small>${t.spec}</small></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="showTeacherModal(${idx})"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteTeacher(${idx})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+            });
+            updateDashboardCounters();
+        }
+
+        function showTeacherModal(idx = null) {
+            if (idx === null) {
+                document.getElementById('modalTeacherTitle').innerText = "Thêm Giảng Viên Mới";
+                document.getElementById('form-teacher-idx').value = "";
+                document.getElementById('form-teacher-id').value = "";
+                document.getElementById('form-teacher-id').disabled = false;
+                document.getElementById('form-teacher-name').value = "";
+                document.getElementById('form-teacher-phone').value = "";
+                document.getElementById('form-teacher-email').value = "";
+                document.getElementById('form-teacher-spec').value = "";
+            } else {
+                const teachers = JSON.parse(localStorage.getItem('db_teachers')) || [];
+                const t = teachers[idx];
+                document.getElementById('modalTeacherTitle').innerText = "Cập Nhật Hồ Sơ Giảng Viên";
+                document.getElementById('form-teacher-idx').value = idx;
+                document.getElementById('form-teacher-id').value = t.id;
+                document.getElementById('form-teacher-id').disabled = true;
+                document.getElementById('form-teacher-name').value = t.name;
+                document.getElementById('form-teacher-phone').value = t.phone;
+                document.getElementById('form-teacher-email').value = t.email;
+                document.getElementById('form-teacher-spec').value = t.spec;
+            }
+            new bootstrap.Modal(document.getElementById('modalTeacher')).show();
+        }
+
+        function saveTeacherForm() {
+            const idx = document.getElementById('form-teacher-idx').value;
+            const id = document.getElementById('form-teacher-id').value.trim().toUpperCase();
+            const name = document.getElementById('form-teacher-name').value.trim();
+            const phone = document.getElementById('form-teacher-phone').value.trim();
+            const email = document.getElementById('form-teacher-email').value.trim();
+            const spec = document.getElementById('form-teacher-spec').value.trim();
+
+            if (!id || !name || !phone || !email || !spec) {
+                Swal.fire('Thông báo', 'Vui lòng nhập đầy đủ thông tin giảng viên!', 'warning'); return;
+            }
+
+            let teachers = JSON.parse(localStorage.getItem('db_teachers')) || [];
+
+            if (idx === "") {
+                if (teachers.some(t => t.id === id)) { Swal.fire('Lỗi', 'Mã giảng viên này đã tồn tại!', 'error'); return; }
+                teachers.push({ id, name, phone, email, spec });
+            } else {
+                teachers[idx] = { id, name, phone, email, spec };
+            }
+
+            localStorage.setItem('db_teachers', JSON.stringify(teachers));
+            bootstrap.Modal.getInstance(document.getElementById('modalTeacher')).hide();
+            Swal.fire('Thành công', 'Thông tin giảng viên đã lưu!', 'success');
+            renderMgmtTeachers();
+        }
+
+        function deleteTeacher(idx) {
+            Swal.fire({
+                title: 'Xác nhận xóa?', text: "Giảng viên này sẽ không còn xuất hiện trong danh sách phân lớp!",
+                icon: 'warning', showCancelButton: true, confirmButtonColor: '#e74c3c', confirmButtonText: 'Đồng ý xóa'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let teachers = JSON.parse(localStorage.getItem('db_teachers')) || [];
+                    teachers.splice(idx, 1);
+                    localStorage.setItem('db_teachers', JSON.stringify(teachers));
+                    Swal.fire('Đã xóa', 'Xóa thành công hồ sơ giảng viên!', 'success');
+                    renderMgmtTeachers();
+                }
+            });
+        }
+
+        // ==========================================
+        // PHẦN 4: ĐIỂM DANH LỚP - HIỂN THỊ ĐẦY ĐỦ THÔNG TIN LIÊN HỆ
+        // ==========================================
+        function loadAttendanceTable() {
+            const currentClassId = document.getElementById('sel-class-attendance').value;
+            if (!currentClassId) return;
+
+            const students = JSON.parse(localStorage.getItem('db_students')) || [];
+            const classStudents = students.filter(s => s.classId === currentClassId);
+
+            const savedHistory = JSON.parse(localStorage.getItem('attendance_db_history')) || [];
+            const currentSession = document.getElementById('sel-session-attendance').value;
+
+            const tbody = document.getElementById('table-attendance-body');
+            tbody.innerHTML = '';
+
+            if (!currentSession) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">Lớp chưa có buổi học nào được thiết lập. Hãy thêm buổi học mới!</td></tr>`;
+                document.getElementById('attendance-table-card').classList.remove('d-none');
+                return;
+            }
+
+            if (classStudents.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">Lớp học này hiện chưa có học viên nào. Vui lòng thêm học viên tại mục Hồ sơ hệ thống!</td></tr>`;
+                document.getElementById('attendance-table-card').classList.remove('d-none');
+                return;
+            }
+
+            classStudents.forEach(s => {
+                const recorded = savedHistory.find(h => h.studentId === s.id && h.sessionId === currentSession && h.classId === currentClassId);
+                const statusValue = recorded ? recorded.status : 'Có mặt';
+                const notesValue = recorded ? recorded.notes : '';
+
+                tbody.innerHTML += `
+                    <tr class="row-attendance-item" data-id="${s.id}" data-name="${s.name}">
+                        <td><strong class="text-secondary">${s.id}</strong></td>
+                        <td class="fw-semibold text-dark">${s.name}</td>
+                        <td>
+                            <div class="small"><i class="fa-solid fa-phone text-muted me-1"></i>${s.phone}</div>
+                            <div class="small text-muted"><i class="fa-solid fa-envelope me-1"></i>${s.email}</div>
+                        </td>
+                        <td>
+                            <select class="form-select border-primary-subtle fw-semibold select-status-val">
+                                <option value="Có mặt" ${statusValue==='Có mặt'?'selected':''}>🟢 Có mặt (Tham gia học)</option>
+                                <option value="Đi muộn" ${statusValue==='Đi muộn'?'selected':''}>🟡 Đi muộn (Về sớm)</option>
+                                <option value="Vắng có phép" ${statusValue==='Vắng có phép'?'selected':''}>🔵 Vắng có phép</option>
+                                <option value="Vắng không phép" ${statusValue==='Vắng không phép'?'selected':''}>🔴 Vắng không phép</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="form-control input-notes-val" value="${notesValue}" placeholder="Lý do nghỉ, đi muộn..."></td>
+                    </tr>`;
+            });
+            document.getElementById('attendance-table-card').classList.remove('d-none');
+        }
+
+        function saveAttendance() {
+            const currentClassId = document.getElementById('sel-class-attendance').value;
+            const currentSession = document.getElementById('sel-session-attendance').value;
+            
+            const sessionDropdown = document.getElementById('sel-session-attendance');
+            if (!currentSession || sessionDropdown.selectedIndex === -1) {
+                Swal.fire('Lỗi', 'Không tìm thấy buổi học hợp lệ để lưu!', 'error'); return;
+            }
+            const sessionSelectText = sessionDropdown.options[sessionDropdown.selectedIndex].text;
+
+            const rows = document.querySelectorAll('.row-attendance-item');
+            let savedHistory = JSON.parse(localStorage.getItem('attendance_db_history')) || [];
+            
+            savedHistory = savedHistory.filter(h => !(h.sessionId === currentSession && h.classId === currentClassId));
+
+            rows.forEach(row => {
+                const studentId = row.getAttribute('data-id');
+                const studentName = row.getAttribute('data-name');
+                const status = row.querySelector('.select-status-val').value;
+                const notes = row.querySelector('.input-notes-val').value.trim();
+
+                savedHistory.push({
+                    studentId, studentName, classId: currentClassId,
+                    sessionId: currentSession, sessionName: sessionSelectText.split(' - ')[0],
+                    status, notes, markedBy: loggedInUser.fullName, checkTime: new Date().toLocaleString('vi-VN')
+                });
+            });
+
+            localStorage.setItem('attendance_db_history', JSON.stringify(savedHistory));
+            initDataAndNotifications();
+            Swal.fire('Thành công', 'Dữ liệu chuyên cần điểm danh đã được đồng bộ lên hệ thống!', 'success');
+        }
+
+        function renderHistoryTable() {
+            const savedHistory = JSON.parse(localStorage.getItem('attendance_db_history')) || [];
+            const tbody = document.getElementById('table-history-body');
+            tbody.innerHTML = '';
+
+            let dataToShow = savedHistory;
+            if (loggedInUser.role === 'Học viên') {
+                dataToShow = savedHistory.filter(h => h.studentName.toLowerCase() === loggedInUser.fullName.toLowerCase());
+            }
+
+            if (dataToShow.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted small py-3">Chưa có dữ liệu lịch sử điểm danh nào.</td></tr>`;
+                return;
+            }
+
+            dataToShow.forEach(h => {
+                let badgeClass = 'status-present';
+                if (h.status === 'Đi muộn') badgeClass = 'status-late';
+                if (h.status === 'Vắng có phép') badgeClass = 'status-leave';
+                if (h.status === 'Vắng không phép') badgeClass = 'status-absent';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${h.studentId}</strong></td>
+                        <td>${h.status === 'Có mặt' ? '🟢 ' : h.status === 'Đi muộn' ? '🟡 ' : h.status === 'Vắng có phép' ? '🔵 ' : '🔴 '}${h.studentName}</td>
+                        <td><small>${h.classId} - ${h.sessionName}</small></td>
+                        <td><small class="text-secondary">${h.checkTime}</small></td>
+                        <td><span class="${badgeClass}">${h.status}</span></td>
+                        <td><span class="small text-muted">${h.notes || '-'}</span></td>
+                        <td><small>${h.markedBy}</small></td>
+                    </tr>`;
+            });
+        }
+
+        function handleLogout() {
+            loggedInUser = null;
+            document.getElementById('app-screen').classList.add('d-none');
+            document.getElementById('auth-screen').classList.remove('d-none');
+            document.getElementById('txt-username').value = '';
+            document.getElementById('txt-password').value = '';
+            document.getElementById('attendance-table-card').classList.add('d-none');
+        }
+
+        window.onload = function() {
+            initLocalStorageDB();
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
